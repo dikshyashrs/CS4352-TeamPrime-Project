@@ -21,6 +21,7 @@ import { categories, foodItems } from "@/data/menu";
 import { useUserCartStore } from "@/stores/userCartStore";
 import { toast } from "sonner";
 import { CustomizeDialog } from "@/components/CustomizeDialog";
+import ClearCartConfirmationDialog from "@/components/ClearCartConfirmationDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -134,13 +135,7 @@ export default function Home() {
             <Button onPress={() => navigate("/order")} className="h-16 flex-3 border-none text-xl font-bold cursor-pointer rounded-none">
               Review Order and Checkout <ArrowRightIcon className="size-6" />
             </Button>
-            <Button
-              variant="outline"
-              onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="rounded-none h-16 flex-1 border-2 border-none bg-white text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer"
-            >
-              Clear Order
-            </Button>
+            <ClearCartConfirmationDialog />
           </div>
           
           
