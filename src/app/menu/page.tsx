@@ -12,7 +12,7 @@
  * Menu data lives in src/data/menu.ts; the order (cart) lives in src/stores/userCartStore.ts.
  */
 
-import { ArrowRightIcon, Plus } from "lucide-react";
+import { ArrowRightIcon, Plus,Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,7 +27,7 @@ const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 export default function Home() {
   // Subscribe to the store so the order summary updates when items are added/cleared
   const cart = useUserCartStore((s) => s.cart);
-  const { clearCart, addToCart } = useUserCartStore();
+  const { clearCart, addToCart, removeFromCart } = useUserCartStore();
   const cardItems = cart.map((item) => item.name);
   const router = useRouter();
   const navigate = (path: any) => {
@@ -123,7 +123,7 @@ export default function Home() {
               )}
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between">
                 <p className="text-2xl font-bold text-foreground">{formatPrice(item.price)}</p>
-                <Button
+                {!orderLines.find((line) => line.item == item.name) ? <Button
                   aria-label={`Add ${item.name} to order`}
                   onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
                   className="pointer-events-auto h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
@@ -131,6 +131,28 @@ export default function Home() {
                   <Plus className="size-5" strokeWidth={3} />
                   Add to order
                 </Button>
+                :
+                <div className="flex flex-row gap-2 h-16 items-center">
+                  <Button
+                  aria-label={`Remove ${item.name} from order`}
+                  onPress={()=>{removeFromCart(item); toast.success(`${item.name} removed`)}}
+                  className="pointer-events-auto h-14 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Minus className="size-5" strokeWidth={3} />
+                
+                </Button>
+                <p className="text-2xl font-bold text-foreground">{orderLines.find((line) => line.item == item.name)?.quantity}</p>
+                <Button
+                  aria-label={`Add ${item.name} to order`}
+                  onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
+                  className="h-14 pointer-events-auto gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Plus className="size-5" strokeWidth={3} />
+                 
+                </Button>
+                </div>
+
+                }
               </div>
             </div>
           ))}
