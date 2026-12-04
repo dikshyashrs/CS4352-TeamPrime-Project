@@ -45,14 +45,18 @@ export default function Home() {
       <div className="min-h-0 flex-col flex-1  rounded-none w-50  bg-primary p-5 text-left text-primary-foreground ">
           
             <p className="text-lg font-bold uppercase">Your order</p>
+            <p>---------------------------</p>
             <div className="flex  gap-2">
               <div className="flex flex-col gap-2">
-                {cart.map((item) => (
+                {cart.map((item, index) => (
                   <div className="flex flex-row gap-2" key={item.name}>
-                    <p>{item.name}</p>
+                    <p>{index + 1}. {item.name}</p>
                     <p>{formatPrice(item.price)}</p>
                   </div>
                 ))}
+                
+                <p>---------------------------</p>
+                <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
               </div>
             </div>
             
