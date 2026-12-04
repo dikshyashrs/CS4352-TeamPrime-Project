@@ -45,6 +45,8 @@ export default function Home() {
       <div className="min-h-0 flex-col flex-1  rounded-none w-50  bg-primary p-5 text-left text-primary-foreground ">
           
             <p className="text-lg font-bold uppercase">Your order</p>
+            {cart.length > 0 && 
+            <>
             <p>---------------------------</p>
             <div className="flex  gap-2">
               <div className="flex flex-col gap-2">
@@ -57,9 +59,18 @@ export default function Home() {
                 
                 <p>---------------------------</p>
                 <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
+             
+             <Button
+              variant="outline"
+              onPress={()=>{clearCart();toast.success("Order cleared")}}
+              className="rounded-none h-16 flex-1 border-2 border-none bg-white text-xl font-semibold text-primary hover:bg-gold cursor-pointer"
+            >
+              Clear Order
+            </Button>
               </div>
             </div>
-            
+            </>
+}
           </div>
      
       <main className="rounded-lg flex flex-4  m-0 flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
@@ -138,13 +149,7 @@ export default function Home() {
             <Button onPress={() => navigate("/order")} className="h-16 flex-3 border-none text-xl font-bold cursor-pointer rounded-none">
               Review Order and Checkout <ArrowRightIcon className="size-6" />
             </Button>
-            <Button
-              variant="outline"
-              onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="rounded-none h-16 flex-1 border-2 border-none bg-white text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer"
-            >
-              Clear Order
-            </Button>
+            
           </div>
           
           
