@@ -34,10 +34,16 @@ export default function Home() {
     router.push(path);
   }
 
-
-
-
-  return (
+  const orderLines :{item: string, quantity: number}[] =[]
+  for (const item of cart) {
+    
+    const line = orderLines.find((line) => line.item === item.name);
+    if (line) {
+      line.quantity++;
+    } else {
+      orderLines.push({item: item.name, quantity: 1});
+    }
+  } return (
     <div className="flex flex-col h-screen overflow-hidden">
     <div className="min-h-0 col-1 flex flex-row flex-1 justify-center bg-background font-sans dark:bg-black">
      
@@ -50,20 +56,17 @@ export default function Home() {
             <p>---------------------------</p>
             <div className="flex  gap-2">
               <div className="flex flex-col gap-2">
-                {cart.map((item, index) => (
-                  <div className="flex flex-row gap-2" key={item.name}>
-                    <p>{index + 1}. {item.name}</p>
-                    <p>{formatPrice(item.price)}</p>
-                  </div>
-                ))}
-                
+               {orderLines.map((line) => (
+                <div className="flex flex-row gap-2" key={line.item}>
+                  <p>{line.item} x {line.quantity}</p>
+                </div>
+               ))}
                 <p>---------------------------</p>
                 <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
-             
              <Button
               variant="outline"
               onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="rounded-none h-16 flex-1 border-2 border-none bg-white text-xl font-semibold text-primary hover:bg-gold cursor-pointer"
+              className="rounded-none h-16 flex-1 border  -2 border-none bg-white text-xl font-semibold text-primary hover:bg-gold cursor-pointer"
             >
               Clear Order
             </Button>
