@@ -27,7 +27,7 @@ const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 export default function Home() {
   // Subscribe to the store so the order summary updates when items are added/cleared
   const cart = useUserCartStore((s) => s.cart);
-  const { clearCart, addToCart, removeFromCart } = useUserCartStore();
+  const { clearCart, addToCart, removeOne } = useUserCartStore();
   const cardItems = cart.map((item) => item.name);
   const router = useRouter();
   const navigate = (path: any) => {
@@ -135,7 +135,7 @@ export default function Home() {
                 <div className="flex flex-row gap-2 h-16 items-center">
                   <Button
                   aria-label={`Remove ${item.name} from order`}
-                  onPress={()=>{removeFromCart(item); toast.success(`${item.name} removed`)}}
+                  onPress={()=>{removeOne(item.name); toast.success(`${item.name} removed`)}}
                   className="pointer-events-auto h-14 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
                 >
                   <Minus className="size-5" strokeWidth={3} />
