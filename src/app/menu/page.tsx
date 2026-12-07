@@ -21,6 +21,7 @@ import { categories, foodItems } from "@/data/menu";
 import { useUserCartStore } from "@/stores/userCartStore";
 import { toast } from "sonner";
 import { CustomizeDialog } from "@/components/CustomizeDialog";
+import ClearCartConfirmationDialog from "@/components/ClearCartConfirmationDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -38,14 +39,33 @@ export default function Home() {
 
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans dark:bg-black">
-      <main className=" rounded-lg flex flex-1 w-full my-8 max-w-3xl flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
+    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="min-h-0 col-1 flex flex-row flex-1 justify-center bg-background font-sans dark:bg-black">
+     
+      {/* ORDER SUMMARY */}
+      <div className="min-h-0 flex-col flex-1  rounded-none w-50  bg-primary p-5 text-left text-primary-foreground ">
+          
+            <p className="text-lg font-bold uppercase">Your order</p>
+            <div className="flex  gap-2">
+              <div className="flex flex-col gap-2">
+                {cart.map((item) => (
+                  <div className="flex flex-row gap-2" key={item.name}>
+                    <p>{item.name}</p>
+                    <p>{formatPrice(item.price)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+          </div>
+     
+      <main className="rounded-lg flex flex-4  m-0 flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
        <div>
         <h1 className="text-4xl font-bold text-left justify-left w-full">Menu</h1>
         
         </div>
         {/* CATEGORIES  */}
-        <Tabs defaultSelectedKey="Mains" className="w-full">
+        <Tabs defaultSelectedKey="Mains" className="w-full mt-2 h-full " >
       <TabsList aria-label="Menu categories" className="w-full gap-2 p-1.5 group-data-horizontal/tabs:h-auto">
        {categories.map((category) => (
         <TabsTrigger
@@ -61,8 +81,8 @@ export default function Home() {
        {/* FOOD ITEMS */}
 
       {categories.map((category)=> (
-      <TabsContent key={category.name} id={category.name}>
-         <div className="grid grid-cols-2 gap-6 mt-6 text-left">
+      <TabsContent className="h-full  overflow-y-auto " key={category.name} id={category.name}>
+         <div className="min-h-0 h-full grid grid-cols-2 gap-6 mt-6 text-left">
           {foodItems[category.name].map((item)=> (
             <div key={item.name} className="relative flex flex-col rounded-2xl border-2 border-border bg-card transition-shadow hover:shadow-lg">
               {/* Whole card is one large tap target that opens the product page */}
@@ -102,30 +122,27 @@ export default function Home() {
       ))}
     </Tabs>
 
-          {/* ORDER SUMMARY */}
-          <div className="w-full rounded-2xl bg-primary p-5 text-left text-primary-foreground">
-            <p className="text-lg font-bold uppercase tracking-wider text-white">Your order</p>
-            <p className="text-2xl font-bold">
-              {cart.length} {cart.length === 1 ? "item" : "items"} · {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}
-            </p>
-            {cardItems.length > 0 && (
-              <p className="mt-1 truncate text-xl text-white">{cardItems.join(", ")}</p>
-            )}
-          </div>
+        
+      </main>
+      
+    </div>
+      {/* ORDER Buttons */}
+          {/* Sticky to bottom of page */}
+          <div className="col-2 sticky bottom-0 w-full bg-red-500">
+        
 
-          <div className="flex w-full gap-3">
-            <Button onPress={() => navigate("/order")} className="h-16 flex-3 gap-2 text-xl font-bold cursor-pointer">
+          <div className="flex w-full rounded-none">
+            <Button onPress={() => navigate("/order")} className="h-16 flex-3 border-none text-xl font-bold cursor-pointer rounded-none">
               Review Order and Checkout <ArrowRightIcon className="size-6" />
             </Button>
-            <Button
-              variant="outline"
-              onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="h-16 flex-1 border-2 border-primary bg-white text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer"
-            >
-              Clear Order
-            </Button>
+            <ClearCartConfirmationDialog />
           </div>
-      </main>
-    </div>
+          
+          
+          
+          </div>
+          
+          
+          </div>
   );
 }
