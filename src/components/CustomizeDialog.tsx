@@ -157,11 +157,12 @@ export function CustomizeDialog({
                 <div className="flex items-center justify-end gap-6 border-t-2 border-border px-8 py-5">
                   <p className="text-2xl font-bold text-foreground">{formatPrice(price)}</p>
                   <Button
+                    aria-label={`Add ${item.name} to order`}
                     onPress={addCustomized}
-                    className="h-16 gap-3 rounded-full px-8 text-xl font-bold uppercase tracking-widest cursor-pointer"
+                    className="h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
                   >
+                    <Plus className="size-5" strokeWidth={3} />
                     Add to order
-                    <Plus className="size-7" strokeWidth={3} />
                   </Button>
                 </div>
               </>
