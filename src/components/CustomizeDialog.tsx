@@ -6,6 +6,8 @@
  * a label and pill buttons. The customer picks one choice per group, and the
  * standard choice starts out selected. The price updates as choices change, and
  * "Add to order" adds the item with its choices to the order.
+ * On the order page (editSelections set), "Save Selections" updates the item instead. If the
+ * row has more than one copy (editQty), -/+ buttons choose how many change (1 by default).
  * Option groups and prices come from src/data/menu.ts.
  */
 
@@ -21,7 +23,7 @@ import {
   RadioField,
   RadioGroup,
 } from "react-aria-components";
-import { Plus, SlidersHorizontal, X } from "lucide-react";
+import { Check, Minus, Plus, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { MenuItem, OptionGroup } from "@/data/menu";
 import { useUserCartStore } from "@/stores/userCartStore";
@@ -51,11 +53,13 @@ export function CustomizeDialog({
   className,
   onAdded,
   editSelections,
+  editQty = 1,
 }: {
   item: MenuItem;
   className?: string;
   onAdded?: () => void;
   editSelections?: Record<string, string>;
+  editQty?: number; // when editing on /order: how many copies of this item the row has
 }) {
   const { addToCart, replaceOne } = useUserCartStore();
   const groups = item.options ?? [];
@@ -73,6 +77,9 @@ export function CustomizeDialog({
   const [open, setOpen] = useState(false);
   // group name -> index of the chosen choice (as a string, which is what RadioGroup uses)
   const [chosen, setChosen] = useState<Record<string, string>>(initialChoices);
+  // When editing a row with several copies: how many of them to change (1 up to all of them)
+  const [applyCount, setApplyCount] = useState(1);
+  const editingSeveral = !!editSelections && editQty > 1;
 
   const selections: Selection[] = groups.map((g) => {
     const index = Number(chosen[g.name] ?? defaultIndex(g));
@@ -85,7 +92,11 @@ export function CustomizeDialog({
 
   function handleOpenChange(isOpen: boolean) {
     setOpen(isOpen);
-    if (!isOpen) setChosen(initialChoices as Record<string, string>); // start fresh next time
+    if (!isOpen) {
+      // start fresh next time
+      setChosen(initialChoices as Record<string, string>);
+      setApplyCount(1);
+    }
   }
 
   function addCustomized() {
@@ -111,13 +122,14 @@ export function CustomizeDialog({
     // console.log("selections", selections);
     // console.log("item.key", item.key);
     const newKey = [item.name, ...selections.map((s) => `${s.group}:${s.label}`)].join("|");
-    replaceOne(item.key ??"", {
+    // Items added straight from the menu have no key; the cart matches them by name
+    replaceOne(item.key ?? item.name, {
       ...item,
       basePrice: item.basePrice ?? item.price,
       price,
       selections: selections,
       key: newKey,
-    });
+    }, editingSeveral ? applyCount : 1);
     handleOpenChange(false);
   }
 
@@ -158,6 +170,36 @@ export function CustomizeDialog({
 
                 {/* OPTION GROUPS (scrolls if long) */}
                 <div className="flex min-h-0 flex-col gap-6 overflow-y-auto px-8 py-6">
+                  {/* HOW MANY COPIES TO CHANGE (only when editing a row with quantity > 1) */}
+                  {editingSeveral && (
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-gold bg-gold/15 p-5">
+                      <p id="apply-count-label" className="text-xl font-bold text-foreground">
+                        You have {editQty} of this item. How many should change?
+                      </p>
+                      <div role="group" aria-labelledby="apply-count-label" className="flex items-center gap-3">
+                        <Button
+                          aria-label="Change one fewer"
+                          isDisabled={applyCount <= 1}
+                          onPress={() => setApplyCount((n) => Math.max(1, n - 1))}
+                          className="size-14 rounded-full border-2 border-primary bg-white text-primary hover:bg-primary/10 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          <Minus className="size-7" strokeWidth={3} />
+                        </Button>
+                        <span aria-live="polite" className="w-20 text-center text-2xl font-bold">
+                          {applyCount} of {editQty}
+                        </span>
+                        <Button
+                          aria-label="Change one more"
+                          isDisabled={applyCount >= editQty}
+                          onPress={() => setApplyCount((n) => Math.min(editQty, n + 1))}
+                          className="size-14 rounded-full bg-gold text-gold-foreground hover:bg-gold-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          <Plus className="size-7" strokeWidth={3} />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
                   {groups.map((g) => (
                     <RadioGroup
                       key={g.name}
@@ -188,11 +230,16 @@ export function CustomizeDialog({
                 <div className="flex items-center justify-end gap-6 border-t-2 border-border px-8 py-5">
                   <p className="text-2xl font-bold text-foreground">{formatPrice(price)}</p>
                   <Button
+                    aria-label={editSelections ? `Save selections for ${item.name}` : `Add ${item.name} to order`}
                     onPress={editSelections ? saveSelections : addCustomized}
-                    className="h-16 gap-3 rounded-full px-8 text-xl font-bold uppercase tracking-widest cursor-pointer"
+                    className="h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
                   >
+                    {editSelections ? (
+                      <Check className="size-5" strokeWidth={3} />
+                    ) : (
+                      <Plus className="size-5" strokeWidth={3} />
+                    )}
                     {editSelections ? "Save Selections" : "Add to order"}
-                    <Plus className="size-7" strokeWidth={3} />
                   </Button>
                 </div>
               </>

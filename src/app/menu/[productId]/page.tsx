@@ -9,7 +9,7 @@
  * [productId] is the item's name from the URL; it is looked up in src/data/menu.ts.
  */
 import Image from "next/image";
-import { ForkKnifeIcon, ArrowRightIcon, ShoppingCart, SlidersHorizontal,Hamburger,Salad,GlassWater,Cake} from "lucide-react";
+import { ForkKnifeIcon, Plus, ShoppingCart, SlidersHorizontal,Hamburger,Salad,GlassWater,Cake} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton"
 import { useParams, useRouter } from "next/navigation";
@@ -86,8 +86,14 @@ export default  function Page() {
           {productData?.options && (
             <CustomizeDialog item={productData} onAdded={() => navigate(`/menu`)} className="h-16 flex-1" />
           )}
-          <Button isDisabled={!productData} onPress={()=>{addToCart(productData); navigate(`/menu`); toast.success("Added to cart")}} className="h-16 flex-2 gap-2 text-xl font-bold cursor-pointer">
-           Add to order <ArrowRightIcon className="size-6" />
+          <Button
+            isDisabled={!productData}
+            aria-label={`Add ${productName} to order`}
+            onPress={()=>{addToCart(productData); navigate(`/menu`); toast.success("Added to cart")}}
+            className="h-16 flex-2 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+          >
+            <Plus className="size-5" strokeWidth={3} />
+            Add to order
           </Button>
         </div>
       </main>
