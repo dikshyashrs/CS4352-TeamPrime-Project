@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
+import { CustomizeDialog } from "@/components/CustomizeDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -66,7 +67,7 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
 export default function OrderPage() {
   const router = useRouter();
   const cart = useUserCartStore((s) => s.cart);
-  const { addToCart, removeOne, clearCart } = useUserCartStore();
+  const { addToCart, removeOne, clearCart,replaceOne } = useUserCartStore();
 
   // The cart lives in localStorage, so wait until we're in the browser before showing it
   const [mounted, setMounted] = useState(false);
@@ -131,6 +132,11 @@ export default function OrderPage() {
                         {s.group}: {s.label}{s.price > 0 && ` (+${formatPrice(s.price)})`}
                       </p>
                     ))}
+                    
+                    {item.options&& item.selections && Array.isArray(item.selections) && <CustomizeDialog item={item} editSelections={item.selections} onAdded={() => replaceOne(item.name, item)} />}
+                    
+
+
                     <p className="text-xl text-muted-foreground">{formatPrice(item.price)} each</p>
                   </div>
 

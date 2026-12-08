@@ -25,6 +25,9 @@ export const categories = [
 
   export type MenuItem = {
     name: string;
+    key?: string;
+    basePrice?: number;
+    value?: any;
     price: number;
     description?: string;
     image?: string;

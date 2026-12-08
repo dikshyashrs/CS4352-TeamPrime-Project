@@ -12,7 +12,7 @@
  * Menu data lives in src/data/menu.ts; the order (cart) lives in src/stores/userCartStore.ts.
  */
 
-import { ArrowRightIcon, Plus } from "lucide-react";
+import { ArrowRightIcon, Plus,Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -28,17 +28,23 @@ const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 export default function Home() {
   // Subscribe to the store so the order summary updates when items are added/cleared
   const cart = useUserCartStore((s) => s.cart);
-  const { clearCart, addToCart } = useUserCartStore();
+  const { clearCart, addToCart, removeOne } = useUserCartStore();
   const cardItems = cart.map((item) => item.name);
   const router = useRouter();
   const navigate = (path: any) => {
     router.push(path);
   }
 
-
-
-
-  return (
+  const orderLines :{item: string, quantity: number}[] =[]
+  for (const item of cart) {
+    
+    const line = orderLines.find((line) => line.item === item.name);
+    if (line) {
+      line.quantity++;
+    } else {
+      orderLines.push({item: item.name, quantity: 1});
+    }
+  } return (
     <div className="flex flex-col h-screen overflow-hidden">
     <div className="min-h-0 col-1 flex flex-row flex-1 justify-center bg-background font-sans dark:bg-black">
      
@@ -46,17 +52,29 @@ export default function Home() {
       <div className="min-h-0 flex-col flex-1  rounded-none w-50  bg-primary p-5 text-left text-primary-foreground ">
           
             <p className="text-lg font-bold uppercase">Your order</p>
+            {cart.length > 0 && 
+            <>
+            <p>---------------------------</p>
             <div className="flex  gap-2">
               <div className="flex flex-col gap-2">
-                {cart.map((item) => (
-                  <div className="flex flex-row gap-2" key={item.name}>
-                    <p>{item.name}</p>
-                    <p>{formatPrice(item.price)}</p>
-                  </div>
-                ))}
+               {orderLines.map((line) => (
+                <div className="flex flex-row gap-2" key={line.item}>
+                  <p>{line.item} x {line.quantity}</p>
+                </div>
+               ))}
+                <p>---------------------------</p>
+                <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
+             <Button
+              variant="outline"
+              onPress={()=>{clearCart();toast.success("Order cleared")}}
+              className="rounded-none h-16 flex-1 border  -2 border-none bg-white text-xl font-semibold text-primary hover:bg-gold cursor-pointer"
+            >
+              Clear Order
+            </Button>
               </div>
             </div>
-            
+            </>
+}
           </div>
      
       <main className="rounded-lg flex flex-4  m-0 flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
@@ -106,7 +124,7 @@ export default function Home() {
               )}
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between">
                 <p className="text-2xl font-bold text-foreground">{formatPrice(item.price)}</p>
-                <Button
+                {!orderLines.find((line) => line.item == item.name) ? <Button
                   aria-label={`Add ${item.name} to order`}
                   onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
                   className="pointer-events-auto h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
@@ -114,6 +132,28 @@ export default function Home() {
                   <Plus className="size-5" strokeWidth={3} />
                   Add to order
                 </Button>
+                :
+                <div className="flex flex-row gap-2 h-16 items-center">
+                  <Button
+                  aria-label={`Remove ${item.name} from order`}
+                  onPress={()=>{removeOne(item.name); toast.success(`${item.name} removed`)}}
+                  className="pointer-events-auto h-14 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Minus className="size-5" strokeWidth={3} />
+                
+                </Button>
+                <p className="text-2xl font-bold text-foreground">{orderLines.find((line) => line.item == item.name)?.quantity}</p>
+                <Button
+                  aria-label={`Add ${item.name} to order`}
+                  onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
+                  className="h-14 pointer-events-auto gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Plus className="size-5" strokeWidth={3} />
+                 
+                </Button>
+                </div>
+
+                }
               </div>
             </div>
           ))}
