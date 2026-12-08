@@ -64,13 +64,8 @@ export default function Home() {
                ))}
                 <p>---------------------------</p>
                 <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
-             <Button
-              variant="outline"
-              onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="rounded-none h-16 flex-1 border  -2 border-none bg-white text-xl font-semibold text-primary hover:bg-gold cursor-pointer"
-            >
-              Clear Order
-            </Button>
+                <ClearCartConfirmationDialog />
+
               </div>
             </div>
             </>
@@ -175,7 +170,6 @@ export default function Home() {
             <Button onPress={() => navigate("/order")} className="h-16 flex-3 border-none text-xl font-bold cursor-pointer rounded-none">
               Review Order and Checkout <ArrowRightIcon className="size-6" />
             </Button>
-            <ClearCartConfirmationDialog />
           </div>
           
           

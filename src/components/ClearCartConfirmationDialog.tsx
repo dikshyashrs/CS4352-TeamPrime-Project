@@ -27,7 +27,7 @@ export default function ClearCartConfirmationDialog() {
     <Button
       variant="outline"
       aria-label={`Clear Cart`}
-      className={`h-14 gap-2 border-2 border-primary bg-white px-4 text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer`}
+      className={`h-8 gap-2 border-2 border-primary bg-white px-4 text-xl font-semibold text-primary hover:bg-gold cursor-pointer`}
     >
       Clear Cart
     </Button>
@@ -65,8 +65,7 @@ export default function ClearCartConfirmationDialog() {
               </div>
 
               {/* OPTION GROUPS (scrolls if long) */}
-              <div className="flex min-h-0 flex-col gap-6 overflow-y-auto px-8 py-6">
-              </div>
+            
 
           
             </>
