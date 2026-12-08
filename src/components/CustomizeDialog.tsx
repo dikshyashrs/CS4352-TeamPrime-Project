@@ -30,7 +30,7 @@ import { toast } from "sonner";
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
 /** One chosen option per group, as stored on the cart item. */
-export type Selection = { group: string; label: string; price: number; isDefault: boolean };
+export type Selection = { group: string; label: string; price: number; isDefault: boolean,value: string };
 
 const defaultIndex = (g: OptionGroup) => g.defaultChoice ?? 0;
 
@@ -50,15 +50,26 @@ export function CustomizeDialog({
   item,
   className,
   onAdded,
+  editSelections,
 }: {
   item: MenuItem;
   className?: string;
-  onAdded?: () => void; // called after the customized item is added (e.g. go back to the menu)
+  onAdded?: () => void;
+  editSelections?: Record<string, string>;
 }) {
-  const { addToCart } = useUserCartStore();
+  const { addToCart, replaceOne } = useUserCartStore();
   const groups = item.options ?? [];
 
-  const initialChoices = () => Object.fromEntries(groups.map((g) => [g.name, String(defaultIndex(g))]));
+  let initialChoices = Object.fromEntries(groups.map((g) => [g.name, String(defaultIndex(g))]));
+  if (editSelections) {
+    // console.log("editSelections", editSelections);
+    // console.log("initialChoices", initialChoices);
+    for (const i in editSelections) {
+      const item:any = editSelections[i];
+      initialChoices[item.group] = item.value;
+    }
+    // console.log("initialChoices after ", initialChoices);
+  }
   const [open, setOpen] = useState(false);
   // group name -> index of the chosen choice (as a string, which is what RadioGroup uses)
   const [chosen, setChosen] = useState<Record<string, string>>(initialChoices);
@@ -66,28 +77,48 @@ export function CustomizeDialog({
   const selections: Selection[] = groups.map((g) => {
     const index = Number(chosen[g.name] ?? defaultIndex(g));
     const choice = g.choices[index];
-    return { group: g.name, label: choice.label, price: choice.price ?? 0, isDefault: index === defaultIndex(g) };
+    const value = editSelections?.[g.name] ?? String(index);
+    return { group: g.name, label: choice.label, price: choice.price ?? 0, isDefault: index === defaultIndex(g), value };
   });
-  const price = item.price + selections.reduce((sum, s) => sum + s.price, 0);
+  const oldKey = [item.name, ...selections.map((s) => `${s.group}:${s.label}`)].join("|");
+  const price = (item.basePrice ?? item.price) + selections.reduce((sum, s) => sum + s.price, 0);
 
   function handleOpenChange(isOpen: boolean) {
     setOpen(isOpen);
-    if (!isOpen) setChosen(initialChoices()); // start fresh next time
+    if (!isOpen) setChosen(initialChoices as Record<string, string>); // start fresh next time
   }
 
   function addCustomized() {
-    const changes = selections.filter((s) => !s.isDefault);
+    const newKey = [item.name, ...selections.map((s) => `${s.group}:${s.label}`)].join("|");
+    console.log("newKey", newKey);
+    console.log("selections", selections);
     addToCart({
       ...item,
       basePrice: item.price,
       price,
-      selections: changes, // only what differs from the standard item
-      // Same item with the same choices = same line on the order page
-      key: [item.name, ...changes.map((s) => `${s.group}:${s.label}`)].join("|"),
+      selections: selections, 
+      key: newKey,
     });
     toast.success(`${item.name} added`);
     handleOpenChange(false);
     onAdded?.();
+  }
+
+  function saveSelections() {
+    // console.log("item.name", item.name);
+    // console.log("chosen", chosen);
+    // console.log("item", item);
+    // console.log("selections", selections);
+    // console.log("item.key", item.key);
+    const newKey = [item.name, ...selections.map((s) => `${s.group}:${s.label}`)].join("|");
+    replaceOne(item.key ??"", {
+      ...item,
+      basePrice: item.basePrice ?? item.price,
+      price,
+      selections: selections,
+      key: newKey,
+    });
+    handleOpenChange(false);
   }
 
   return (
@@ -110,10 +141,10 @@ export function CustomizeDialog({
                 <div className="flex items-start justify-between gap-4 bg-background px-8 py-6">
                   <div>
                     <Heading slot="title" className="font-serif text-4xl font-bold text-foreground">
-                      Customize Your {item.name}
+                      {editSelections ? "Edit Selections for " : "Customize Your "} {item.name}
                     </Heading>
                     <p className="mt-1 text-xl text-muted-foreground">
-                      Choose your preferences before adding to your order
+                      {editSelections ? "Edit your selections before adding to your order" : "Choose your preferences before adding to your order"}
                     </p>
                   </div>
                   <Button
@@ -157,12 +188,12 @@ export function CustomizeDialog({
                 <div className="flex items-center justify-end gap-6 border-t-2 border-border px-8 py-5">
                   <p className="text-2xl font-bold text-foreground">{formatPrice(price)}</p>
                   <Button
-                    aria-label={`Add ${item.name} to order`}
-                    onPress={addCustomized}
+                    aria-label={editSelections ? `Save selections for ${item.name}` : `Add ${item.name} to order`}
+                    onPress={editSelections ? saveSelections : addCustomized}
                     className="h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
                   >
                     <Plus className="size-5" strokeWidth={3} />
-                    Add to order
+                    {editSelections ? "Save Selections" : "Add to order"}
                   </Button>
                 </div>
               </>

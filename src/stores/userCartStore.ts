@@ -14,7 +14,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { createJSONStorage } from "zustand/middleware";
-export const useUserCartStore = create<{cart: any[], addToCart: (product: any) => void, removeFromCart: (product: any) => void, removeOne: (name: string) => void, clearCart: () => void}>()(
+export const useUserCartStore = create<{cart: any[], addToCart: (product: any) => void, removeFromCart: (product: any) => void, removeOne: (name: string) => void, clearCart: () => void, replaceOne: (key:string, updatedItem: any) => void}>()(
     
     
     persist(
@@ -37,6 +37,16 @@ export const useUserCartStore = create<{cart: any[], addToCart: (product: any) =
         return { cart: [...state.cart.slice(0, index), ...state.cart.slice(index + 1)] };
      }),
     clearCart: () => set({ cart: [] }),
+    replaceOne: (key:string, updatedItem: any) => set((state: any) => {
+        const index = state.cart.findIndex((item: any) => (item.key ?? item.name) === key);
+        // console.log("item original cart", state.cart);
+        // console.log("item key", key);
+        // console.log("item index", index);
+        // console.log("item original item", state.cart[index]);
+        // console.log("updated item", updatedItem);
+        if (index === -1) return state;
+        return { cart: [...state.cart.slice(0, index), updatedItem, ...state.cart.slice(index + 1)] };
+    }),  
 }),
     {
         name: "user-cart",
@@ -45,8 +55,6 @@ export const useUserCartStore = create<{cart: any[], addToCart: (product: any) =
 ))
 
 
-
-;
 export const getCart = () => {
     return useUserCartStore.getState().cart;
 }
