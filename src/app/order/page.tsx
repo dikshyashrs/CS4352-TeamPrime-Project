@@ -4,8 +4,6 @@
  * Opens from the "Review Order and Checkout" button on the menu. Lists everything in the order
  * (identical items are grouped into one row; customized versions get their own row
  * showing the chosen options), with -/+ buttons to change quantities and the total.
- * Items with options also get an "Edit customizations" button that reopens the customize popup on their
- * current choices; saving updates every copy of that row.
  * "Checkout" opens a popup with two payment options:
  *   - "Pay with card in kiosk"
  *   - "Pay with an employee"
@@ -40,7 +38,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
-import { CustomizeDialog } from "@/components/CustomizeDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -155,10 +152,6 @@ export default function OrderPage() {
                       </p>
                     ))}
                     <p className="text-xl text-muted-foreground">{formatPrice(item.price)} each</p>
-                    {/* Only items with options can have their choices edited */}
-                    {item.options && (
-                      <CustomizeDialog item={item} edit={{ key, qty }} className="mt-2 w-fit" />
-                    )}
                   </div>
 
                   <div className="flex items-center gap-3">
