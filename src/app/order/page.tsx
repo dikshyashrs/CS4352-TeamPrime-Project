@@ -153,7 +153,15 @@ export default function OrderPage() {
                       </p>
                     ))}
                     
-                    {item.options&& item.selections && Array.isArray(item.selections) && <CustomizeDialog item={item} editSelections={item.selections} onAdded={() => replaceOne(item.name, item)} />}
+                    {/* Any item with options can be edited, including ones added straight from the menu (no selections yet) */}
+                    {item.options && (
+                      <CustomizeDialog
+                        item={item}
+                        editSelections={Array.isArray(item.selections) ? item.selections : []}
+                        editQty={qty}
+                        onAdded={() => replaceOne(item.name, item)}
+                      />
+                    )}
                     
 
 
