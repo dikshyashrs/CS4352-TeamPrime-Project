@@ -71,7 +71,7 @@ export default function Home() {
               {/* Whole card is one large tap target that opens the product page */}
               <button
                 type="button"
-                onClick={()=>{navigate(`/menu/${encodeURIComponent(item.name)}`)}}
+                onClick={()=>{navigate(`/CustomizationTutorial/${encodeURIComponent(item.name)}`)}}
                 className={`flex flex-1 flex-col gap-3 rounded-2xl p-4 text-left cursor-pointer ${item.options ? "pb-40" : "pb-24"}`}
               >
                 {item.image ? (
@@ -85,7 +85,7 @@ export default function Home() {
               </button>
               {/* Customize sits above the price row, outside the card button (buttons can't be nested) */}
               {item.options && (
-                <CustomizeDialog item={item} className="absolute inset-x-4 bottom-24" />
+                <CustomizeDialog item={item} onAdded={() => navigate("/CheckoutTutorial")} className="absolute inset-x-4 bottom-24" />
               )}
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between">
                 <p className="text-2xl font-bold text-foreground">{formatPrice(item.price)}</p>
@@ -116,7 +116,7 @@ export default function Home() {
           </div>
 
           <div className="flex w-full gap-3">
-            <Button onPress={() => navigate("/order")} className="h-16 flex-3 gap-2 text-xl font-bold cursor-pointer">
+            <Button onPress={() => navigate("/CheckoutTutorial")} className="h-16 flex-3 gap-2 text-xl font-bold cursor-pointer">
               Review Order and Checkout <ArrowRightIcon className="size-6" />
             </Button>
             <Button

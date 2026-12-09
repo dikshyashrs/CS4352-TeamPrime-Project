@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
+import { foodItems } from "@/data/menu";
 
 const STEPS = [
   {
@@ -44,6 +45,17 @@ export function TutorialPopup({ step }: { step: number }) {
   const { title, text } = STEPS[step - 1];
   const isLast = step === STEPS.length;
 
+  // Next/Back: give Step 5 a practice burger, and empty the cart at Step 6
+  function goTo(n: number) {
+    const { cart, addToCart } = useUserCartStore.getState();
+    const burger = Object.values(foodItems)
+      .flatMap((items) => items)
+      .find((item) => item.name === "Classic Cheeseburger");
+    if (n === 5 && cart.length === 0 && burger) addToCart(burger);
+    if (n === 6) clearCart();
+    router.push(STEPS[n - 1].path);
+  }
+
   // Leaving the tutorial empties the cart so practice items aren't ordered
   function leave(path: string) {
     clearCart();
@@ -51,12 +63,11 @@ export function TutorialPopup({ step }: { step: number }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="pointer-events-none fixed inset-y-0 left-0 z-30 flex">
       <div
         role="dialog"
-        aria-modal="true"
         aria-label={title}
-        className="relative w-full max-w-xl rounded-2xl bg-white p-8 pt-20 text-center shadow-xl dark:bg-zinc-900"
+        className="pointer-events-auto relative h-full w-72 overflow-y-auto bg-white p-6 pt-24 pb-24 text-center shadow-xl dark:bg-zinc-900"
       >
         <Button
           aria-label="Exit tutorial"
@@ -66,19 +77,19 @@ export function TutorialPopup({ step }: { step: number }) {
           <X className="size-7" strokeWidth={3} />
         </Button>
 
-        <h2 className="mb-4 text-3xl font-bold">{title}</h2>
-        <p className="text-xl">{text}</p>
+        <h2 className="mb-4 text-2xl font-bold">{title}</h2>
+        <p className="text-lg">{text}</p>
 
         <div className="mt-8 flex justify-between gap-3">
           <Button
             isDisabled={step === 1}
-            onPress={() => router.push(STEPS[step - 2].path)}
+            onPress={() => goTo(step - 1)}
             className={`h-16 flex-1 text-xl font-bold cursor-pointer ${step === 1 ? "invisible" : ""}`}
           >
             Back
           </Button>
           <Button
-            onPress={() => (isLast ? leave("/menu") : router.push(STEPS[step].path))}
+            onPress={() => (isLast ? leave("/menu") : goTo(step + 1))}
             className="h-16 flex-1 text-xl font-bold cursor-pointer"
           >
             {isLast ? "Finish" : "Next"}

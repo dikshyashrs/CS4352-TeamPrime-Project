@@ -101,7 +101,7 @@ export default function OrderPage() {
       <main className="rounded-lg flex flex-1 w-full my-8 max-w-3xl flex-col gap-6 pt-8 pb-16 px-16 bg-white text-left">
         <Button
           variant="outline"
-          onPress={() => router.push("/menu")}
+          onPress={() => router.push("/CheckoutTutorial")}
           className="h-14 w-fit gap-2 border-2 border-primary bg-white px-5 text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer"
         >
           <ArrowLeftIcon className="size-6" />
