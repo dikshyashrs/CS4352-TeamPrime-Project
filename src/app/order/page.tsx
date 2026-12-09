@@ -7,7 +7,12 @@
  * "Checkout" opens a popup with two payment options:
  *   - "Pay with card in kiosk"
  *   - "Pay with an employee"
- * Choosing one shows a confirmation; "Done" clears the order and returns to the welcome screen.
+ * Choosing one shows a confirmation.
+ *   - Card: "Done" shows the order number; "Back to main page" then clears the order
+ *     and returns to the welcome screen.
+ *   - Employee: "Wait for employee" shows an order number, the order summary and a
+ *     "Waiting for an employee" status. "Payment complete — start new order" then clears
+ *     the order and returns to the welcome screen.
  */
 
 import { useEffect, useState } from "react";
@@ -21,6 +26,7 @@ import {
 } from "react-aria-components";
 import {
   ArrowLeftIcon,
+  CircleCheck,
   CreditCard,
   Minus,
   Plus,
@@ -32,6 +38,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
+import { CustomizeDialog } from "@/components/CustomizeDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -42,6 +49,7 @@ type PaymentOption = {
   confirmTitle: string;
   confirmText: string;
   confirmIcon: LucideIcon;
+  confirmButton: string;
 };
 
 const PAYMENT_OPTIONS: PaymentOption[] = [
@@ -52,6 +60,7 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     confirmTitle: "Tap or insert your card",
     confirmText: "Use the card reader below this screen to complete your payment.",
     confirmIcon: CreditCardReader,
+    confirmButton: "Done",
   },
   {
     id: "employee",
@@ -60,13 +69,14 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     confirmTitle: "A team member is on the way",
     confirmText: "Please stay here. Someone will be with you shortly to take your payment.",
     confirmIcon: HandPlatter,
+    confirmButton: "Wait for employee",
   },
 ];
 
 export default function OrderPage() {
   const router = useRouter();
   const cart = useUserCartStore((s) => s.cart);
-  const { addToCart, removeOne, clearCart } = useUserCartStore();
+  const { addToCart, removeOne, clearCart,replaceOne } = useUserCartStore();
 
   // The cart lives in localStorage, so wait until we're in the browser before showing it
   const [mounted, setMounted] = useState(false);
@@ -74,6 +84,8 @@ export default function OrderPage() {
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [payment, setPayment] = useState<PaymentOption | null>(null);
+  // Set once the customer chooses to wait for an employee; shows the waiting screen
+  const [orderNumber, setOrderNumber] = useState<number | null>(null);
 
   // Group duplicate items into one row with a quantity.
   // Customized items carry a `key` (name + choices), so different customizations get their own rows.
@@ -90,13 +102,22 @@ export default function OrderPage() {
 
   function handleCheckoutOpenChange(isOpen: boolean) {
     setCheckoutOpen(isOpen);
-    if (!isOpen) setPayment(null); // reopen on the choices next time
+    if (!isOpen) {
+      // reopen on the choices next time
+      setPayment(null);
+      setOrderNumber(null);
+    }
   }
 
   function finishOrder() {
     clearCart();
     setCheckoutOpen(false);
     router.push("/");
+  }
+
+  // Both payment options end on a screen with a 3-digit order number
+  function confirmPayment() {
+    setOrderNumber(Math.floor(100 + Math.random() * 900));
   }
 
   return (
@@ -131,6 +152,19 @@ export default function OrderPage() {
                         {s.group}: {s.label}{s.price > 0 && ` (+${formatPrice(s.price)})`}
                       </p>
                     ))}
+                    
+                    {/* Any item with options can be edited, including ones added straight from the menu (no selections yet) */}
+                    {item.options && (
+                      <CustomizeDialog
+                        item={item}
+                        editSelections={Array.isArray(item.selections) ? item.selections : []}
+                        editQty={qty}
+                        onAdded={() => replaceOne(item.name, item)}
+                      />
+                    )}
+                    
+
+
                     <p className="text-xl text-muted-foreground">{formatPrice(item.price)} each</p>
                   </div>
 
@@ -172,13 +206,89 @@ export default function OrderPage() {
               </Button>
 
               <ModalOverlay
-                isDismissable
+                // While waiting for an employee, the popup can't be dismissed by tapping outside
+                isDismissable={orderNumber === null}
+                isKeyboardDismissDisabled={orderNumber !== null}
                 className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
               >
-                <Modal className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl">
+                <Modal className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-y-auto rounded-2xl bg-white p-8 shadow-xl">
                   <Dialog className="flex flex-col gap-4 outline-none">
                     {({ close }) =>
-                      payment ? (
+                      orderNumber !== null && payment?.id === "kiosk" ? (
+                        /* CARD PAYMENT COMPLETE */
+                        <div className="flex flex-col items-center gap-5 text-center">
+                          <CircleCheck className="size-16 text-green-600" aria-hidden />
+                          <div role="status" aria-live="polite" className="flex flex-col items-center gap-1">
+                            <p className="text-3xl font-bold">Thank you! Your payment is complete.</p>
+                            <p className="mt-4 text-xl font-semibold uppercase tracking-widest text-muted-foreground">
+                              Order number
+                            </p>
+                            <Heading slot="title" className="text-7xl font-bold text-primary">
+                              #{orderNumber}
+                            </Heading>
+                          </div>
+                          <Button onPress={finishOrder} className="h-16 w-full text-xl font-bold cursor-pointer">
+                            Back to main page
+                          </Button>
+                        </div>
+                      ) : orderNumber !== null ? (
+                        /* WAITING FOR EMPLOYEE */
+                        <div className="flex flex-col gap-5">
+                          <div className="flex flex-col items-center gap-1 text-center">
+                            <p className="text-xl font-semibold uppercase tracking-widest text-muted-foreground">
+                              Order number
+                            </p>
+                            <Heading slot="title" className="text-7xl font-bold text-primary">
+                              #{orderNumber}
+                            </Heading>
+                          </div>
+
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            className="flex items-center justify-center gap-3 rounded-2xl bg-gold/20 p-4 text-2xl font-bold"
+                          >
+                            <span className="relative flex size-4" aria-hidden>
+                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold opacity-75" />
+                              <span className="relative inline-flex size-4 rounded-full bg-gold" />
+                            </span>
+                            Waiting for an employee…
+                          </div>
+                          <p className="text-center text-xl text-muted-foreground">
+                            Please stay here. A team member will come to take your payment.
+                          </p>
+
+                          {/* ORDER SUMMARY */}
+                          <div className="flex flex-col gap-2">
+                            <p className="text-xl font-bold">Order summary</p>
+                            <ul className="flex flex-col divide-y-2 divide-border rounded-2xl border-2 border-border">
+                              {lines.map(({ key, item, qty }) => (
+                                <li key={key} className="flex items-start justify-between gap-4 p-4">
+                                  <div className="flex flex-col">
+                                    <p className="text-xl font-bold">
+                                      {qty} × {item.name}
+                                    </p>
+                                    {item.selections?.map((s: { group: string; label: string }) => (
+                                      <p key={s.group} className="text-lg text-muted-foreground">
+                                        {s.group}: {s.label}
+                                      </p>
+                                    ))}
+                                  </div>
+                                  <p className="text-xl font-bold">{formatPrice(item.price * qty)}</p>
+                                </li>
+                              ))}
+                            </ul>
+                            <div className="flex items-center justify-between rounded-2xl bg-primary p-4 text-primary-foreground">
+                              <p className="text-xl font-bold uppercase tracking-wider">Total</p>
+                              <p className="text-3xl font-bold">{formatPrice(total)}</p>
+                            </div>
+                          </div>
+
+                          <Button onPress={finishOrder} className="h-16 w-full text-xl font-bold cursor-pointer">
+                            Payment complete — start new order
+                          </Button>
+                        </div>
+                      ) : payment ? (
                         /* CONFIRMATION */
                         <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 text-center">
                           <payment.confirmIcon className="size-16 text-green-600" />
@@ -195,8 +305,8 @@ export default function OrderPage() {
                             >
                               Go back
                             </Button>
-                            <Button onPress={finishOrder} className="h-16 flex-1 text-xl font-bold cursor-pointer">
-                              Done
+                            <Button onPress={confirmPayment} className="h-16 flex-1 text-xl font-bold cursor-pointer">
+                              {payment.confirmButton}
                             </Button>
                           </div>
                         </div>

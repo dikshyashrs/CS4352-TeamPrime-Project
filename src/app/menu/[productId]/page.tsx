@@ -9,7 +9,7 @@
  * [productId] is the item's name from the URL; it is looked up in src/data/menu.ts.
  */
 import Image from "next/image";
-import { ForkKnifeIcon, ArrowRightIcon, ShoppingCart, SlidersHorizontal,Hamburger,Salad,GlassWater,Cake} from "lucide-react";
+import { ArrowLeft, Plus, ShoppingCart, SlidersHorizontal,Hamburger,Salad,GlassWater,Cake} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton"
 import { useParams, useRouter } from "next/navigation";
@@ -33,6 +33,10 @@ export default  function Page() {
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans dark:bg-black">
       <main className=" rounded-lg flex flex-1 w-full my-8 max-w-4xl flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
+      <Button onClick={()=>navigate(`/menu`)} className="h-12 w-42 flex items-center justify-center gap-2 absolute top-4 left-4">
+        <ArrowLeft className="size-8  hover:text-gold-hover" />
+        Back to Menu
+      </Button>
       <h1 className="text-4xl font-bold text-left justify-left w-full">{productName}</h1>
 
       <div className="grid grid-cols-2 gap-4 w-full">
@@ -86,8 +90,14 @@ export default  function Page() {
           {productData?.options && (
             <CustomizeDialog item={productData} onAdded={() => navigate(`/menu`)} className="h-16 flex-1" />
           )}
-          <Button isDisabled={!productData} onPress={()=>{addToCart(productData); navigate(`/menu`); toast.success("Added to cart")}} className="h-16 flex-2 gap-2 text-xl font-bold cursor-pointer">
-           Add to order <ArrowRightIcon className="size-6" />
+          <Button
+            isDisabled={!productData}
+            aria-label={`Add ${productName} to order`}
+            onPress={()=>{addToCart(productData); navigate(`/menu`); toast.success("Added to cart")}}
+            className="h-16 flex-2 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+          >
+            <Plus className="size-5" strokeWidth={3} />
+            Add to order
           </Button>
         </div>
       </main>

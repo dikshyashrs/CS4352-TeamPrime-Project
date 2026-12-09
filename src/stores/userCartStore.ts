@@ -8,13 +8,15 @@
  * The order is saved in the browser's localStorage, so it survives a page refresh.
  *   - addToCart(item)   add one item
  *   - removeOne(key)    remove one copy of an item (used by the "-" button on /order)
+ *   - replaceOne(key, item, count?)  swap `count` copies (default 1) of one line for an
+ *                       edited item (customize popup on /order)
  *   - clearCart()       empty the order ("Clear Order", or after checkout)
  *   - removeFromCart() and getCart() are older helpers that nothing currently uses.
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { createJSONStorage } from "zustand/middleware";
-export const useUserCartStore = create<{cart: any[], addToCart: (product: any) => void, removeFromCart: (product: any) => void, removeOne: (name: string) => void, clearCart: () => void}>()(
+export const useUserCartStore = create<{cart: any[], addToCart: (product: any) => void, removeFromCart: (product: any) => void, removeOne: (name: string) => void, clearCart: () => void, replaceOne: (key:string, updatedItem: any, count?: number) => void}>()(
     
     
     persist(
@@ -37,6 +39,19 @@ export const useUserCartStore = create<{cart: any[], addToCart: (product: any) =
         return { cart: [...state.cart.slice(0, index), ...state.cart.slice(index + 1)] };
      }),
     clearCart: () => set({ cart: [] }),
+    // Replaces `count` copies (default 1) of one order line with an edited version.
+    // The LAST copies are replaced, so the line's original row stays in place on /order.
+    replaceOne: (key:string, updatedItem: any, count: number = 1) => set((state: any) => {
+        const cart = [...state.cart];
+        let left = count;
+        for (let i = cart.length - 1; i >= 0 && left > 0; i--) {
+            if ((cart[i].key ?? cart[i].name) === key) {
+                cart[i] = updatedItem;
+                left--;
+            }
+        }
+        return { cart };
+    }),
 }),
     {
         name: "user-cart",
@@ -45,8 +60,6 @@ export const useUserCartStore = create<{cart: any[], addToCart: (product: any) =
 ))
 
 
-
-;
 export const getCart = () => {
     return useUserCartStore.getState().cart;
 }
