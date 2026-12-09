@@ -113,10 +113,12 @@ export function TutorialPopup({ step }: { step: number }) {
         <h2 className="mb-4 text-2xl font-bold">{title}</h2>
         <p className="text-lg">{text}</p>
 
+        {!isLast && (
         <div className="mt-4 rounded-xl border-2 border-primary p-3 text-base">
           <p className="font-bold">Tutorial only: this is not a real order.</p>
           <p>You can tap the buttons on the screen to try them, or use Next and Back.</p>
         </div>
+        )}
 
         <div className="mt-8 flex justify-between gap-3">
           <Button
