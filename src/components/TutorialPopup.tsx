@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
 import { foodItems } from "@/data/menu";
@@ -114,9 +114,12 @@ export function TutorialPopup({ step }: { step: number }) {
         <p className="text-lg">{text}</p>
 
         {!isLast && (
-        <div className="mt-4 rounded-xl border-2 border-primary p-3 text-base">
-          <p className="font-bold">Tutorial only: this is not a real order.</p>
-          <p>You can tap the buttons on the screen to try them, or use Next and Back.</p>
+        <div className="mt-4 flex items-start gap-2 rounded-xl border-2 border-red-600 p-3 text-left text-base">
+          <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-red-600" strokeWidth={2.5} />
+          <div>
+            <p className="font-bold">Tutorial only: this is not a real order.</p>
+            <p>You can tap the buttons on the screen to try them, or use Next and Back.</p>
+          </div>
         </div>
         )}
 
