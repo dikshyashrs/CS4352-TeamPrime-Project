@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,11 +40,41 @@ const STEPS = [
   },
 ];
 
+// Button text to highlight on each step
+const HIGHLIGHT: Record<number, string[]> = {
+  1: ["Browse Menu"],
+  3: ["Customize"],
+  4: ["Review Order and Checkout"],
+  5: ["Checkout", "Pay with card in kiosk", "Pay with an employee", "Done"],
+  6: [], // nothing: the user presses Finish
+};
+
 export function TutorialPopup({ step }: { step: number }) {
   const router = useRouter();
   const clearCart = useUserCartStore((s) => s.clearCart);
   const { title, text } = STEPS[step - 1];
   const isLast = step === STEPS.length;
+
+  useEffect(() => {
+    function mark() {
+      document.querySelectorAll("button").forEach((button) => {
+        const match =
+          step === 2
+            ? button.querySelector('img[alt="Classic Cheeseburger"]') !== null
+            : HIGHLIGHT[step].includes(button.textContent?.trim() ?? "");
+        button.toggleAttribute("data-tutorial-highlight", match);
+      });
+    }
+    mark();
+    // Check again regularly, since some buttons appear later (popup windows)
+    const timer = setInterval(mark, 300);
+    return () => {
+      clearInterval(timer);
+      document
+        .querySelectorAll("[data-tutorial-highlight]")
+        .forEach((el) => el.removeAttribute("data-tutorial-highlight"));
+    };
+  }, [step]);
 
   // Next/Back: give Step 5 a practice burger, and empty the cart at Step 6
   function goTo(n: number) {
@@ -63,11 +94,13 @@ export function TutorialPopup({ step }: { step: number }) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-y-0 left-0 z-30 flex">
+    <>
+    <style>{`[data-tutorial-highlight] { outline: 6px solid #f59e0b !important; outline-offset: 4px; }`}</style>
+    <div className={isLast ? "fixed inset-0 z-30 flex items-center justify-center p-4" : "pointer-events-none fixed inset-y-0 left-0 z-30 flex"}>
       <div
         role="dialog"
         aria-label={title}
-        className="pointer-events-auto relative h-full w-72 overflow-y-auto bg-white p-6 pt-24 pb-24 text-center shadow-xl dark:bg-zinc-900"
+        className={isLast ? "relative w-full max-w-xl rounded-2xl border-2 border-primary bg-white p-8 pt-20 text-center shadow-2xl" : `pointer-events-auto relative h-full ${step === 3 ? "w-52 px-3" : "w-72 p-6"} overflow-y-auto bg-white pt-24 pb-24 text-center shadow-xl dark:bg-zinc-900`}
       >
         <Button
           aria-label="Exit tutorial"
@@ -79,6 +112,11 @@ export function TutorialPopup({ step }: { step: number }) {
 
         <h2 className="mb-4 text-2xl font-bold">{title}</h2>
         <p className="text-lg">{text}</p>
+
+        <div className="mt-4 rounded-xl border-2 border-primary p-3 text-base">
+          <p className="font-bold">Tutorial only: this is not a real order.</p>
+          <p>You can tap the buttons on the screen to try them, or use Next and Back.</p>
+        </div>
 
         <div className="mt-8 flex justify-between gap-3">
           <Button
@@ -97,5 +135,6 @@ export function TutorialPopup({ step }: { step: number }) {
         </div>
       </div>
     </div>
+    </>
   );
 }

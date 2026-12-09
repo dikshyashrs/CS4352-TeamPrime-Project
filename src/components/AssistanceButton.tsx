@@ -50,7 +50,7 @@ export function AssistanceButton() {
   return (
     <DialogTrigger isOpen={open} onOpenChange={handleOpenChange}>
       <Button
-        className="fixed top-6 right-6 z-40 h-16 gap-3 px-6 text-xl font-bold bg-cta text-cta-foreground shadow-lg hover:bg-cta-hover cursor-pointer"
+        className="absolute top-6 right-6 z-40 h-16 gap-3 px-6 text-xl font-bold bg-cta text-cta-foreground shadow-lg hover:bg-cta-hover cursor-pointer"
       >
         <BellRing className="size-6" />
         Call for assistance
