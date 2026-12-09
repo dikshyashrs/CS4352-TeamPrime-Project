@@ -15,6 +15,7 @@ import { categories, foodItems } from "@/data/menu";
 import { useUserCartStore } from "@/stores/userCartStore";
 import { toast } from "sonner";
 import { CustomizeDialog } from "@/components/CustomizeDialog";
+import { TutorialPopup } from "@/components/TutorialPopup";
 import {
     DialogTrigger,
     ModalOverlay,
@@ -126,27 +127,7 @@ export default function Home() {
               Clear Order
             </Button>
           </div>
-          {isOpen && (
-              <div
-                  // Clicking the backdrop triggers the close function
-                  onClick={()=>{navigate(`/CustomizationTutorial/${encodeURIComponent("Classic Cheeseburger")}`)}}
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-              >
-                  <div
-                      // 3. Stop click events inside the modal box from bubbling up to the backdrop
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl dark:bg-zinc-900"
-                  >
-                      <Heading slot="title" className="text-3xl font-bold">
-                          Step 2: Navigating the Menu
-                      </Heading>
-                      <p className="text-xl">
-                          You can choose from Mains, Sides, Drinks or Desserts using the buttons at the top of the page, and you can add any items to your cart by clicking on the image.
-                           we will start by ordering a Classic Cheeseburger.
-                      </p>
-                  </div>
-              </div>
-          )}
+          <TutorialPopup step={2} />
       </main>
 
     </div>

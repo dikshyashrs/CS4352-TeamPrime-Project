@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
+import { TutorialPopup } from "@/components/TutorialPopup";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -231,26 +232,7 @@ export default function OrderPage() {
             </DialogTrigger>
           </>
         )}
-        {isOpen && (
-            <div
-                // Clicking the backdrop triggers the close function
-                onClick={() => setIsOpen(false)}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-            >
-              <div
-                  // 3. Stop click events inside the modal box from bubbling up to the backdrop
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl dark:bg-zinc-900"
-              >
-                <Heading slot="title" className="text-3xl font-bold">
-                  Step 5: Payment
-                </Heading>
-                <p className="text-xl">
-                  In this menu you can review what you've ordered and either add or remove items. Once you've confirmed your order tap on "Checkout" and choose how you'd like to pay.
-                </p>
-              </div>
-            </div>
-        )}
+      <TutorialPopup step={5} />
       </main>
     </div>
   );

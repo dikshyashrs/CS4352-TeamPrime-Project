@@ -10,6 +10,7 @@ import { ForkKnifeIcon, ArrowRightIcon, ShoppingCart, SlidersHorizontal} from "l
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { TutorialPopup } from "@/components/TutorialPopup";
 import {
     DialogTrigger,
     ModalOverlay,
@@ -42,27 +43,7 @@ export default function Home() {
          Browse Menu <ArrowRightIcon className="size-6" />
 
           </Button>
-          {isOpen && (
-              <div
-                  // Clicking the backdrop triggers the close function
-                  onClick={() => setIsOpen(false)}
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-              >
-                  <div
-                      // 3. Stop click events inside the modal box from bubbling up to the backdrop
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl dark:bg-zinc-900"
-                  >
-                      <Heading slot="title" className="text-3xl font-bold">
-                          Step 6: You're ready!
-                      </Heading>
-                      <p className="text-xl">
-                          Congratulations you're ready to order! If you need to access this tutorial again just
-                          tap on "Kiosk Tutorial" in the top right.
-                      </p>
-                  </div>
-              </div>
-          )}
+        <TutorialPopup step={6} />
       </main>
     </div>
   );

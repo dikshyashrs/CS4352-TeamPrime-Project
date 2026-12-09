@@ -8,6 +8,7 @@ import Image from "next/image";
 import { ForkKnifeIcon, ArrowRightIcon, ShoppingCart, SlidersHorizontal} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { TutorialPopup } from "@/components/TutorialPopup";
 
 export default function Home() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function Home() {
           <Button onPress={navigateToMenu} className="h-16 w-full gap-2 text-xl font-bold cursor-pointer">
          Browse Menu <ArrowRightIcon className="size-6" />
         </Button>
-
+      <TutorialPopup step={1} />
       </main>
     </div>
   );
