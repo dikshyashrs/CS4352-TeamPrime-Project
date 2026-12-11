@@ -33,7 +33,7 @@ export default  function Page() {
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans dark:bg-black">
       <main className=" rounded-lg flex flex-1 w-full my-8 max-w-4xl flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
-      <Button onClick={()=>navigate(`/menu`)} className="h-12 w-42 flex items-center justify-center gap-2 absolute top-4 left-4">
+      <Button onClick={()=>navigate(`/menu`)} className="h-16 px-6 text-lg font-semibold flex items-center justify-center gap-2 absolute top-4 left-4">
         <ArrowLeft className="size-8  hover:text-gold-hover" />
         Back to Menu
       </Button>
