@@ -2,10 +2,15 @@
 /**
  * REVIEW ORDER & CHECKOUT TUTORIAL (route: /CheckoutMenuTutorial)
  *
- * Opens from the "Review Order and Checkout" button on the CheckoutTutorial. leads with tutorial popup explaining
- * what to expect and what to do, once they click "Done" it leads to the finish tutorial.
+ * Copy of the review order page (src/app/order/page.tsx) with the Step 5 tutorial popup.
+ * Opens from "Review Order and Checkout" on the CheckoutTutorial. "Checkout" shows the same two
+ * payment choices as the real page, but picking one shows a "You finished the tutorial!" message
+ * (what a real order would do next, and that nothing was ordered) instead of the real card-reader /
+ * team-member / order-number screens. "Finish tutorial" empties the cart and opens the FinishTutorial.
+ * "Back to menu" returns to the CheckoutTutorial.
  */
 
+import { TutorialPopup } from "@/components/TutorialPopup";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -22,13 +27,12 @@ import {
   Plus,
   UserRound,
   X,
-  CreditCardReader,
-  HandPlatter,
+  PartyPopper,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserCartStore } from "@/stores/userCartStore";
-import { TutorialPopup } from "@/components/TutorialPopup";
+import { CustomizeDialog } from "@/components/CustomizeDialog";
 
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
@@ -36,9 +40,7 @@ type PaymentOption = {
   id: string;
   label: string;
   icon: LucideIcon;
-  confirmTitle: string;
-  confirmText: string;
-  confirmIcon: LucideIcon;
+  realNextStep: string; // shown on the tutorial-complete screen: what a real order would do next
 };
 
 const PAYMENT_OPTIONS: PaymentOption[] = [
@@ -46,25 +48,21 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     id: "kiosk",
     label: "Pay with card in kiosk",
     icon: CreditCard,
-    confirmTitle: "Tap or insert your card",
-    confirmText: "Use the card reader below this screen to complete your payment.",
-    confirmIcon: CreditCardReader,
+    realNextStep: "tap or insert your card in the card reader below the screen",
   },
   {
     id: "employee",
     label: "Pay with an employee",
     icon: UserRound,
-    confirmTitle: "A team member is on the way",
-    confirmText: "Please stay here. Someone will be with you shortly to take your payment.",
-    confirmIcon: HandPlatter,
+    realNextStep: "wait here while a team member comes to take your payment",
   },
 ];
 
 export default function OrderPage() {
   const router = useRouter();
   const cart = useUserCartStore((s) => s.cart);
-  const { addToCart, removeOne, clearCart } = useUserCartStore();
-  const [isOpen, setIsOpen] = useState(true);
+  const { addToCart, removeOne, clearCart,replaceOne } = useUserCartStore();
+
   // The cart lives in localStorage, so wait until we're in the browser before showing it
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -128,6 +126,19 @@ export default function OrderPage() {
                         {s.group}: {s.label}{s.price > 0 && ` (+${formatPrice(s.price)})`}
                       </p>
                     ))}
+                    
+                    {/* Any item with options can be edited, including ones added straight from the menu (no selections yet) */}
+                    {item.options && (
+                      <CustomizeDialog
+                        item={item}
+                        editSelections={Array.isArray(item.selections) ? item.selections : []}
+                        editQty={qty}
+                        onAdded={() => replaceOne(item.name, item)}
+                      />
+                    )}
+                    
+
+
                     <p className="text-xl text-muted-foreground">{formatPrice(item.price)} each</p>
                   </div>
 
@@ -172,18 +183,23 @@ export default function OrderPage() {
                 isDismissable
                 className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
               >
-                <Modal className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl">
+                <Modal className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-y-auto rounded-2xl bg-white p-8 shadow-xl">
                   <Dialog className="flex flex-col gap-4 outline-none">
                     {({ close }) =>
                       payment ? (
-                        /* CONFIRMATION */
+                        /* TUTORIAL COMPLETE (instead of the real card / employee screens) */
                         <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 text-center">
-                          <payment.confirmIcon className="size-16 text-green-600" />
+                          <PartyPopper className="size-16 text-green-600" aria-hidden />
                           <Heading slot="title" className="text-3xl font-bold">
-                            {payment.confirmTitle}
+                            You finished the tutorial!
                           </Heading>
-                          <p className="text-xl">{payment.confirmText}</p>
-                          <p className="text-2xl font-bold">Total: {formatPrice(total)}</p>
+                          <p className="text-xl">
+                            You chose <strong>{payment.label.toLowerCase()}</strong>. In a real order, you would now{" "}
+                            {payment.realNextStep}.
+                          </p>
+                          <p className="rounded-xl border-2 border-red-600 bg-red-50 p-3 text-lg font-semibold">
+                            This was only practice. Nothing was ordered or paid for.
+                          </p>
                           <div className="flex w-full gap-3 mt-2">
                             <Button
                               variant="outline"
@@ -193,7 +209,7 @@ export default function OrderPage() {
                               Go back
                             </Button>
                             <Button onPress={finishOrder} className="h-16 flex-1 text-xl font-bold cursor-pointer">
-                              Done
+                              Finish tutorial
                             </Button>
                           </div>
                         </div>
@@ -232,7 +248,7 @@ export default function OrderPage() {
             </DialogTrigger>
           </>
         )}
-      <TutorialPopup step={5} />
+        <TutorialPopup step={5} />
       </main>
     </div>
   );

@@ -7,8 +7,8 @@
  *   - tapped to open its product page (/menu/[productId]) with the full description
  *   - added straight to the order with the gold "+" button
  *   - customized with the "Customize" button (only items that have options, see src/data/menu.ts)
- * The green "Your order" box shows the item count and running total, followed by
- * buttons to review the order (/order) or clear it.
+ * The green "Your order" sidebar lists the items and running total, a red "Clear Cart"
+ * button (once the order has items), and a gold "Review Order and Checkout" button (/order, always shown).
  * Menu data lives in src/data/menu.ts; the order (cart) lives in src/stores/userCartStore.ts.
  */
 
@@ -49,8 +49,10 @@ export default function Home() {
     <div className="min-h-0 col-1 flex flex-row flex-1 justify-center bg-background font-sans dark:bg-black">
      
       {/* ORDER SUMMARY */}
-      <div className="min-h-0 flex-col flex-1  rounded-none w-50  bg-primary p-5 text-left text-primary-foreground ">
-          
+      {/* Sidebar is a column: the order list scrolls on its own, and the checkout
+          button below it stays put (sticky) near the bottom of the sidebar */}
+      <div className="min-h-0 flex flex-col flex-1 rounded-none w-50 bg-primary p-5 pb-12 text-left text-primary-foreground">
+          <div className="min-h-0 flex-1 overflow-y-auto">
             <p className="text-lg font-bold uppercase">Your order</p>
             {cart.length > 0 && 
             <>
@@ -70,6 +72,14 @@ export default function Home() {
             </div>
             </>
 }
+          </div>
+            {/* Always shown, even with an empty order (the order page explains it's empty) */}
+            <Button
+              onPress={() => navigate("/order")}
+              className="mt-4 shrink-0 h-auto min-h-16 w-full gap-2 whitespace-normal rounded-full bg-gold px-5 py-3 text-xl font-bold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+            >
+              Review Order and Checkout <ArrowRightIcon className="size-6 shrink-0" />
+            </Button>
           </div>
      
       <main className="rounded-lg flex flex-4  m-0 flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
@@ -161,22 +171,6 @@ export default function Home() {
       </main>
       
     </div>
-      {/* ORDER Buttons */}
-          {/* Sticky to bottom of page */}
-          <div className="col-2 sticky bottom-0 w-full bg-red-500">
-        
-
-          <div className="flex w-full rounded-none">
-            <Button onPress={() => navigate("/order")} className="h-16 flex-3 border-none text-xl font-bold cursor-pointer rounded-none">
-              Review Order and Checkout <ArrowRightIcon className="size-6" />
-            </Button>
-          </div>
-          
-          
-          
-          </div>
-          
-          
-          </div>
+    </div>
   );
 }

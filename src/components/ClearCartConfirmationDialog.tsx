@@ -25,9 +25,8 @@ export default function ClearCartConfirmationDialog() {
   return (
     <DialogTrigger>
     <Button
-      variant="outline"
       aria-label={`Clear Cart`}
-      className={`h-8 gap-2 border-2 border-primary bg-white px-4 text-xl font-semibold text-primary hover:bg-gold cursor-pointer`}
+      className={`h-12 gap-2 rounded-full bg-red-600 px-4 text-xl font-semibold text-white shadow-md hover:bg-red-700 cursor-pointer`}
     >
       Clear Cart
     </Button>
