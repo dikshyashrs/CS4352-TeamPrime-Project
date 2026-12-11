@@ -2,11 +2,13 @@
 /**
  * TUTORIAL MENU (route: /TutorialMenu)
  *
- * Identical to the regular menu but with a tutorial popup and once closed
- * it jumps straight into customizing a classic cheeseburger so they cant order something through the tutorial.
+ * Copy of the regular menu (src/app/menu/page.tsx) with the Step 2 tutorial popup.
+ * Tapping an item opens the tutorial product page, and "Review Order and Checkout"
+ * continues to the CheckoutTutorial, so the customer stays inside the tutorial.
  */
 
-import { ArrowRightIcon, Plus } from "lucide-react";
+import { TutorialPopup } from "@/components/TutorialPopup";
+import { ArrowRightIcon, Plus,Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -15,40 +17,74 @@ import { categories, foodItems } from "@/data/menu";
 import { useUserCartStore } from "@/stores/userCartStore";
 import { toast } from "sonner";
 import { CustomizeDialog } from "@/components/CustomizeDialog";
-import { TutorialPopup } from "@/components/TutorialPopup";
-import {
-    DialogTrigger,
-    ModalOverlay,
-    Modal,
-    Dialog,
-    Heading,
-} from "react-aria-components";
-import { useState } from "react";
+import ClearCartConfirmationDialog from "@/components/ClearCartConfirmationDialog";
+
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
 export default function Home() {
   // Subscribe to the store so the order summary updates when items are added/cleared
   const cart = useUserCartStore((s) => s.cart);
-  const { clearCart, addToCart } = useUserCartStore();
+  const { clearCart, addToCart, removeOne } = useUserCartStore();
   const cardItems = cart.map((item) => item.name);
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(true);
   const navigate = (path: any) => {
     router.push(path);
   }
 
+  const orderLines :{item: string, quantity: number}[] =[]
+  for (const item of cart) {
+    
+    const line = orderLines.find((line) => line.item === item.name);
+    if (line) {
+      line.quantity++;
+    } else {
+      orderLines.push({item: item.name, quantity: 1});
+    }
+  } return (
+    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="min-h-0 col-1 flex flex-row flex-1 justify-center bg-background font-sans dark:bg-black">
+     
+      {/* ORDER SUMMARY */}
+      {/* Sidebar is a column: the order list scrolls on its own, and the checkout
+          button below it stays put (sticky) near the bottom of the sidebar */}
+      <div className="min-h-0 flex flex-col flex-1 rounded-none w-50 bg-primary p-5 pb-12 text-left text-primary-foreground">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <p className="text-lg font-bold uppercase">Your order</p>
+            {cart.length > 0 && 
+            <>
+            <p>---------------------------</p>
+            <div className="flex  gap-2">
+              <div className="flex flex-col gap-2">
+               {orderLines.map((line) => (
+                <div className="flex flex-row gap-2" key={line.item}>
+                  <p>{line.item} x {line.quantity}</p>
+                </div>
+               ))}
+                <p>---------------------------</p>
+                <div className="text-lg font-bold uppercase">Cart Total: {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}</div>
+                <ClearCartConfirmationDialog />
 
-
-
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans dark:bg-black">
-      <main className=" rounded-lg flex flex-1 w-full my-8 max-w-3xl flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
+              </div>
+            </div>
+            </>
+}
+          </div>
+            {/* Always shown, even with an empty order (the order page explains it's empty) */}
+            <Button
+              onPress={() => navigate("/CheckoutTutorial")}
+              className="mt-4 shrink-0 h-auto min-h-16 w-full gap-2 whitespace-normal rounded-full bg-gold px-5 py-3 text-xl font-bold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+            >
+              Review Order and Checkout <ArrowRightIcon className="size-6 shrink-0" />
+            </Button>
+          </div>
+     
+      <main className="rounded-lg flex flex-4  m-0 flex-col items-center justify-between pt-8 pb-16 px-16 bg-white dark:bg-black sm:items-start gap-4 text-center">
        <div>
         <h1 className="text-4xl font-bold text-left justify-left w-full">Menu</h1>
         
         </div>
         {/* CATEGORIES  */}
-        <Tabs defaultSelectedKey="Mains" className="w-full">
+        <Tabs defaultSelectedKey="Mains" className="w-full mt-2 h-full " >
       <TabsList aria-label="Menu categories" className="w-full gap-2 p-1.5 group-data-horizontal/tabs:h-auto">
        {categories.map((category) => (
         <TabsTrigger
@@ -64,8 +100,8 @@ export default function Home() {
        {/* FOOD ITEMS */}
 
       {categories.map((category)=> (
-      <TabsContent key={category.name} id={category.name}>
-         <div className="grid grid-cols-2 gap-6 mt-6 text-left">
+      <TabsContent className="h-full  overflow-y-auto " key={category.name} id={category.name}>
+         <div className="min-h-0 h-full grid grid-cols-2 gap-6 mt-6 text-left">
           {foodItems[category.name].map((item)=> (
             <div key={item.name} className="relative flex flex-col rounded-2xl border-2 border-border bg-card transition-shadow hover:shadow-lg">
               {/* Whole card is one large tap target that opens the product page */}
@@ -89,13 +125,36 @@ export default function Home() {
               )}
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between">
                 <p className="text-2xl font-bold text-foreground">{formatPrice(item.price)}</p>
+                {!orderLines.find((line) => line.item == item.name) ? <Button
+                  aria-label={`Add ${item.name} to order`}
+                  onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
+                  className="pointer-events-auto h-16 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Plus className="size-5" strokeWidth={3} />
+                  Add to order
+                </Button>
+                :
+                <div className="flex flex-row gap-2 h-16 items-center">
+                  <Button
+                  aria-label={`Remove ${item.name} from order`}
+                  onPress={()=>{removeOne(item.name); toast.success(`${item.name} removed`)}}
+                  className="pointer-events-auto h-14 gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                >
+                  <Minus className="size-5" strokeWidth={3} />
+                
+                </Button>
+                <p className="text-2xl font-bold text-foreground">{orderLines.find((line) => line.item == item.name)?.quantity}</p>
                 <Button
                   aria-label={`Add ${item.name} to order`}
                   onPress={()=>{addToCart(item); toast.success(`${item.name} added`)}}
-                  className="pointer-events-auto size-16 rounded-full bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
+                  className="h-14 pointer-events-auto gap-2 rounded-full px-4 text-lg font-bold bg-gold text-gold-foreground shadow-md hover:bg-gold-hover cursor-pointer"
                 >
-                  <Plus className="size-8" strokeWidth={3} />
+                  <Plus className="size-5" strokeWidth={3} />
+                 
                 </Button>
+                </div>
+
+                }
               </div>
             </div>
           ))}
@@ -104,32 +163,11 @@ export default function Home() {
       ))}
     </Tabs>
 
-          {/* ORDER SUMMARY */}
-          <div className="w-full rounded-2xl bg-primary p-5 text-left text-primary-foreground">
-            <p className="text-lg font-bold uppercase tracking-wider text-white">Your order</p>
-            <p className="text-2xl font-bold">
-              {cart.length} {cart.length === 1 ? "item" : "items"} · {formatPrice(cart.reduce((acc, item) => acc + item.price, 0))}
-            </p>
-            {cardItems.length > 0 && (
-              <p className="mt-1 truncate text-xl text-white">{cardItems.join(", ")}</p>
-            )}
-          </div>
-
-          <div className="flex w-full gap-3">
-            <Button onPress={() => navigate("/CheckoutTutorial")} className="h-16 flex-3 gap-2 text-xl font-bold cursor-pointer">
-              Review Order and Checkout <ArrowRightIcon className="size-6" />
-            </Button>
-            <Button
-              variant="outline"
-              onPress={()=>{clearCart();toast.success("Order cleared")}}
-              className="h-16 flex-1 border-2 border-primary bg-white text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer"
-            >
-              Clear Order
-            </Button>
-          </div>
-          <TutorialPopup step={2} />
+        
+        <TutorialPopup step={2} />
       </main>
-
+      
+    </div>
     </div>
   );
 }
