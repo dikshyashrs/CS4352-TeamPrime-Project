@@ -46,9 +46,8 @@ export default function ClearCartConfirmationDialog() {
                     Are you sure you want to clear your cart?
                   </p>
                   <Button
-      variant="outline"
       aria-label={`Clear Cart`}
-      className={`h-14 gap-2 border-2 border-primary bg-white px-4 text-xl font-semibold text-primary hover:bg-primary/10 cursor-pointer`}
+      className={`mt-4 h-14 gap-2 rounded-full bg-red-600 px-6 text-xl font-semibold text-white shadow-md hover:bg-red-700 cursor-pointer`}
       onPress={() => {handleClearCart(); close();}}
     >
       Clear Cart
